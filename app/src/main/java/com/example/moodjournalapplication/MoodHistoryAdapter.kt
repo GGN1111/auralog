@@ -11,7 +11,7 @@ import java.util.*
 
 class MoodHistoryAdapter(
     private val moodList: MutableList<MoodEntry>,
-    private val onDeleteClick: (MoodEntry, Int) -> Unit
+    private val onDeleteClick: (MoodEntry) -> Unit
 ) : RecyclerView.Adapter<MoodHistoryAdapter.MoodViewHolder>() {
 
     class MoodViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -45,17 +45,9 @@ class MoodHistoryAdapter(
         }
 
         holder.btnDelete.setOnClickListener {
-            onDeleteClick(mood, holder.adapterPosition)
+            onDeleteClick(mood)
         }
     }
 
     override fun getItemCount() = moodList.size
-
-    fun removeMood(position: Int) {
-        if (position >= 0 && position < moodList.size) {
-            moodList.removeAt(position)
-            notifyItemRemoved(position)
-            notifyItemRangeChanged(position, moodList.size)
-        }
-    }
 }

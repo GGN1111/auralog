@@ -18,3 +18,6 @@ local.properties
 
 # Firebase config: download your own from the Firebase console into app/
 google-services.json
+
+# Logs from the local Firestore used by the tests
+*-debug.log

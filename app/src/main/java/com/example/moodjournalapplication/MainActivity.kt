@@ -18,6 +18,7 @@ class MainActivity : AppCompatActivity() {
     private var selectedMood: String = ""
     private var selectedMoodEmoji: String = ""
     private var selectedMoodIndex: Int = -1
+    private var selectedCard: CardView? = null
     private val db = FirebaseFirestore.getInstance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,7 +86,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         // Highlight selected card with a different color
-        allCards[cardPosition].setCardBackgroundColor(getColor(android.R.color.holo_green_dark))
+        selectedCard = allCards[cardPosition]
+        selectedCard?.setCardBackgroundColor(getColor(android.R.color.holo_green_dark))
 
         // Show toast to confirm selection
         Toast.makeText(this, "Selected: $mood", Toast.LENGTH_SHORT).show()
@@ -116,6 +118,8 @@ class MainActivity : AppCompatActivity() {
                 selectedMood = ""
                 selectedMoodEmoji = ""
                 selectedMoodIndex = -1
+                selectedCard?.setCardBackgroundColor(getColor(android.R.color.white))
+                selectedCard = null
                 findViewById<EditText>(R.id.noteInp).text.clear()
             }
             .addOnFailureListener { e ->

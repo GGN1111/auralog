@@ -2,6 +2,10 @@
 
 A simple Android mood journal. Pick how you feel, add a note if you want, and look back at your past entries.
 
+| Log a mood | Mood history |
+| --- | --- |
+| <img src="docs/log-mood.png" width="270" alt="Choosing a mood and writing a note"> | <img src="docs/mood-history.png" width="270" alt="The logged mood with past entries below it"> |
+
 ## Features
 
 - Log one of five moods, from Very Sad to Very Happy
@@ -29,6 +33,22 @@ You need Android Studio and a device or emulator running Android 10 (API 29) or 
 3. Download `google-services.json` and put it in the `app/` folder. It is not included in this repo, and the app will not build without it.
 4. Create a Firestore database in the Firebase project. The app stores entries in a collection called `tbl_mood`, which is created when you log your first mood.
 5. Run the app.
+
+## Tests
+
+The tests run the app on an Android emulator and use a local Firestore, so they never touch your real data. You need Node.js and Java 25 or newer for the local Firestore.
+
+1. Start the local Firestore and leave it running:
+
+   ```
+   npx firebase-tools emulators:start --only firestore --project demo-auralog
+   ```
+
+2. Start an Android emulator, then in another terminal run:
+
+   ```
+   ./gradlew testDebugUnitTest connectedDebugAndroidTest
+   ```
 
 ## Note on privacy
 

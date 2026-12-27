@@ -12,12 +12,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AuraLog">
         <activity
-            android:name=".MoodEntry"
-            android:exported="false" />
-        <activity
-            android:name=".MoodHistoryAdapter"
-            android:exported="false" />
-        <activity
             android:name=".MainActivity2"
             android:exported="false" />
         <activity

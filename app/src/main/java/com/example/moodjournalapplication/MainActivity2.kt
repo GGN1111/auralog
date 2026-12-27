@@ -65,8 +65,8 @@ class MainActivity2 : AppCompatActivity() {
     }
 
     private fun setupRecyclerView() {
-        adapter = MoodHistoryAdapter(moodList) { mood, position ->
-            showDeleteConfirmation(mood, position)
+        adapter = MoodHistoryAdapter(moodList) { mood ->
+            showDeleteConfirmation(mood)
         }
         recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = adapter
@@ -107,12 +107,12 @@ class MainActivity2 : AppCompatActivity() {
             }
     }
 
-    private fun showDeleteConfirmation(mood: MoodEntry, position: Int) {
+    private fun showDeleteConfirmation(mood: MoodEntry) {
         AlertDialog.Builder(this)
             .setTitle("Delete Mood Entry")
             .setMessage("Are you sure you want to delete this ${mood.mood} mood entry?")
             .setPositiveButton("Delete") { dialog, _ ->
-                deleteMoodFromFirebase(mood, position)
+                deleteMoodFromFirebase(mood)
                 dialog.dismiss()
             }
             .setNegativeButton("Cancel") { dialog, _ ->
@@ -121,19 +121,13 @@ class MainActivity2 : AppCompatActivity() {
             .show()
     }
 
-    private fun deleteMoodFromFirebase(mood: MoodEntry, position: Int) {
+    private fun deleteMoodFromFirebase(mood: MoodEntry) {
         db.collection("tbl_mood")
             .document(mood.id)
             .delete()
             .addOnSuccessListener {
+                // The snapshot listener in loadMoodHistory() updates the list
                 Toast.makeText(this, "Mood deleted successfully", Toast.LENGTH_SHORT).show()
-                adapter.removeMood(position)
-
-                // Update empty state
-                if (moodList.isEmpty()) {
-                    tvNoHistory.visibility = View.VISIBLE
-                    recyclerView.visibility = View.GONE
-                }
             }
             .addOnFailureListener { e ->
                 Toast.makeText(this, "Error deleting mood: ${e.message}", Toast.LENGTH_SHORT).show()
