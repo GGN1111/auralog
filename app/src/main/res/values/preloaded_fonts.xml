@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <array name="preloaded_fonts" translatable="false">
+        <item>@font/anta</item>
+        <item>@font/baloo</item>
+        <item>@font/caesar_dressing</item>
+        <item>@font/chango</item>
+        <item>@font/coiny</item>
+        <item>@font/diplomata</item>
+        <item>@font/montserrat_bold</item>
+    </array>
+</resources>

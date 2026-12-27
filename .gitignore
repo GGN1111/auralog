@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+.kotlin
+/.idea/deploymentTargetSelector.xml
+
+# Firebase config: download your own from the Firebase console into app/
+google-services.json

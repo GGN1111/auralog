@@ -1,4 +1,4 @@
-package com.example.auralog
+package com.example.moodjournalapplication
 
 import org.junit.Test
 
