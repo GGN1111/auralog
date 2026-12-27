@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MoodJournalApplication"
+rootProject.name = "AuraLog"
 include(":app")
  
