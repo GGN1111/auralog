@@ -31,11 +31,13 @@ class MoodJournalTest {
 
     private val activity = ActivityScenarioRule(MainActivity::class.java)
 
-    // The database must be redirected and emptied before the first screen opens.
+    // Each test starts signed in as a new person, before the first screen opens.
     @get:Rule
     val rules: RuleChain = RuleChain
         .outerRule(object : ExternalResource() {
-            override fun before() = TestDb.clear()
+            override fun before() {
+                TestBackend.newUser()
+            }
         })
         .around(activity)
 
@@ -61,7 +63,7 @@ class MoodJournalTest {
         onView(withId(R.id.btnLogMood)).perform(click())
         Thread.sleep(1_000)
         onView(withId(R.id.btnLogMood)).check(matches(isDisplayed()))
-        assertTrue(TestDb.entries().isEmpty())
+        assertTrue(TestBackend.entries().isEmpty())
     }
 
     @Test
@@ -79,7 +81,7 @@ class MoodJournalTest {
             onView(withId(R.id.textView7)).check(matches(withText(emoji)))
             onView(withId(R.id.lblNote)).check(matches(withText("note for $name")))
 
-            val saved = TestDb.entries().single { it.getString("mood") == name }
+            val saved = TestBackend.entries().single { it.getString("mood") == name }
             assertEquals(emoji, saved.getString("emoji"))
             assertEquals("note for $name", saved.getString("note"))
             assertNotNull(saved.getTimestamp("timestamp"))
@@ -92,7 +94,7 @@ class MoodJournalTest {
     fun emptyNoteGetsAPlaceholder() {
         logMood(R.id.cardHappy)
         onView(withId(R.id.lblNote)).check(matches(withText("No note added")))
-        assertEquals("No note added", TestDb.entries().single().getString("note"))
+        assertEquals("No note added", TestBackend.entries().single().getString("note"))
     }
 
     @Test
@@ -120,7 +122,7 @@ class MoodJournalTest {
         onView(withText("Delete Mood Entry")).check(matches(isDisplayed()))
         onView(withId(android.R.id.button1)).perform(click())
 
-        eventually { assertEquals(2, TestDb.entries().size) }
+        eventually { assertEquals(2, TestBackend.entries().size) }
         Thread.sleep(1_000) // let every delete callback finish
         assertHistorySize(2)
         onView(deleteButtonFor("third")).check(doesNotExist())
@@ -135,7 +137,7 @@ class MoodJournalTest {
         onView(deleteButtonFor("keep me")).perform(scrollTo(), click())
         onView(withId(android.R.id.button2)).perform(click())
         assertHistorySize(1)
-        assertEquals(1, TestDb.entries().size)
+        assertEquals(1, TestBackend.entries().size)
     }
 
     @Test

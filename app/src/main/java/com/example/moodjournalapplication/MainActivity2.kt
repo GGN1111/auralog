@@ -10,14 +10,17 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.CollectionReference
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import android.view.View
 import androidx.appcompat.app.AlertDialog
 
 class MainActivity2 : AppCompatActivity() {
 
-    private val db = FirebaseFirestore.getInstance()
+    private lateinit var moods: CollectionReference
+    private var historyListener: ListenerRegistration? = null
     private lateinit var adapter: MoodHistoryAdapter
     private val moodList = mutableListOf<MoodEntry>()
     private lateinit var recyclerView: RecyclerView
@@ -25,6 +28,12 @@ class MainActivity2 : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val user = FirebaseAuth.getInstance().currentUser
+        if (user == null) {
+            finish()
+            return
+        }
+        moods = moodsOf(user)
         enableEdgeToEdge()
         setContentView(R.layout.activity_main2)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -64,6 +73,11 @@ class MainActivity2 : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        historyListener?.remove()
+        super.onDestroy()
+    }
+
     private fun setupRecyclerView() {
         adapter = MoodHistoryAdapter(moodList) { mood ->
             showDeleteConfirmation(mood)
@@ -73,7 +87,7 @@ class MainActivity2 : AppCompatActivity() {
     }
 
     private fun loadMoodHistory() {
-        db.collection("tbl_mood")
+        historyListener = moods
             .orderBy("timestamp", Query.Direction.DESCENDING)
             .addSnapshotListener { snapshots, error ->
                 if (error != null) {
@@ -122,7 +136,7 @@ class MainActivity2 : AppCompatActivity() {
     }
 
     private fun deleteMoodFromFirebase(mood: MoodEntry) {
-        db.collection("tbl_mood")
+        moods
             .document(mood.id)
             .delete()
             .addOnSuccessListener {

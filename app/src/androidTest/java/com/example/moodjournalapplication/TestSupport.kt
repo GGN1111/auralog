@@ -9,25 +9,37 @@ import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import com.google.android.gms.tasks.Tasks
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Source
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 import org.hamcrest.Matcher
 
-/** Points the app at the local Firestore emulator so tests never touch the real database. */
-object TestDb {
+/** Points the app at the local Firebase emulators so tests never touch the real project. */
+object TestBackend {
+    const val PASSWORD = "test-password"
+
     // 10.0.2.2 is the host computer as seen from an Android emulator.
-    private val db: FirebaseFirestore by lazy {
-        FirebaseFirestore.getInstance().apply { useEmulator("10.0.2.2", 8080) }
+    val auth: FirebaseAuth by lazy {
+        FirebaseFirestore.getInstance().useEmulator("10.0.2.2", 8080)
+        FirebaseAuth.getInstance().apply { useEmulator("10.0.2.2", 9099) }
     }
+
+    fun newEmail() = "${UUID.randomUUID()}@example.com"
+
+    /** Signs in as a brand new person with no moods, and returns their email. */
+    fun newUser(): String {
+        val email = newEmail()
+        Tasks.await(auth.createUserWithEmailAndPassword(email, PASSWORD), 20, TimeUnit.SECONDS)
+        return email
+    }
+
+    fun signOut() = auth.signOut()
 
     fun entries(): List<DocumentSnapshot> =
-        Tasks.await(db.collection("tbl_mood").get(Source.SERVER), 20, TimeUnit.SECONDS).documents
-
-    fun clear() = entries().forEach {
-        Tasks.await(it.reference.delete(), 20, TimeUnit.SECONDS)
-    }
+        Tasks.await(moodsOf(auth.currentUser!!).get(Source.SERVER), 20, TimeUnit.SECONDS).documents
 }
 
 /** Retries until the check passes, because Firestore answers in the background. */

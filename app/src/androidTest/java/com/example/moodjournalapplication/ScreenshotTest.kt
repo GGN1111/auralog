@@ -14,7 +14,7 @@ import java.io.File
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Takes the README screenshots, using sample entries in the local Firestore emulator. */
+/** Takes the README screenshots, using sample entries in the local Firebase emulators. */
 @RunWith(AndroidJUnit4::class)
 class ScreenshotTest {
 
@@ -29,7 +29,13 @@ class ScreenshotTest {
 
     @Test
     fun takeScreenshots() {
-        TestDb.clear()
+        TestBackend.signOut()
+        ActivityScenario.launch(MainActivity::class.java).use {
+            waitFor(withId(R.id.emailInput))
+            capture("sign-in")
+        }
+
+        TestBackend.newUser()
         ActivityScenario.launch(MainActivity::class.java).use {
             logMood(R.id.cardNeutral, "Long day, but got things done")
             onView(withId(R.id.btnLogAnother)).perform(click())
@@ -47,6 +53,5 @@ class ScreenshotTest {
             onView(withId(R.id.recyclerViewHistory)).perform(scrollTo())
             capture("mood-history")
         }
-        TestDb.clear()
     }
 }

@@ -1,3 +1,22 @@
 <resources>
     <string name="app_name">AuraLog</string>
+
+    <string name="welcome">Welcome to AuraLog</string>
+    <string name="sign_in_prompt">Sign in to keep your moods private</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign In</string>
+    <string name="create_account">Create Account</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="sign_out">Sign Out</string>
+
+    <string name="enter_email">Enter your email first</string>
+    <string name="enter_email_and_password">Enter your email and password</string>
+    <string name="invalid_email">That email address isn\'t valid</string>
+    <string name="wrong_email_or_password">Wrong email or password</string>
+    <string name="weak_password">Use a password with at least 6 characters</string>
+    <string name="email_in_use">That email already has an account. Sign in instead.</string>
+    <string name="no_connection">No internet connection. Try again.</string>
+    <string name="sign_in_failed">Something went wrong. Try again.</string>
+    <string name="reset_sent">If that email has an account, a reset link is on its way</string>
 </resources>

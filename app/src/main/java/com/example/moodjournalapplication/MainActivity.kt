@@ -10,7 +10,7 @@ import android.widget.Button
 import android.widget.EditText
 import androidx.cardview.widget.CardView
 import android.widget.Toast
-import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FieldValue
 
 class MainActivity : AppCompatActivity() {
@@ -19,10 +19,14 @@ class MainActivity : AppCompatActivity() {
     private var selectedMoodEmoji: String = ""
     private var selectedMoodIndex: Int = -1
     private var selectedCard: CardView? = null
-    private val db = FirebaseFirestore.getInstance()
+    private val auth = FirebaseAuth.getInstance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (auth.currentUser == null) {
+            openLogin()
+            return
+        }
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -32,6 +36,10 @@ class MainActivity : AppCompatActivity() {
         }
 
         val btnLogMood: Button = findViewById(R.id.btnLogMood)
+        findViewById<Button>(R.id.btnSignOut).setOnClickListener {
+            auth.signOut()
+            openLogin()
+        }
         val noteInput: EditText = findViewById(R.id.noteInp)
 
         // Get all mood card views
@@ -75,6 +83,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun openLogin() {
+        startActivity(Intent(this, LoginActivity::class.java))
+        finish()
+    }
+
     private fun selectMood(mood: String, emoji: String, index: Int, allCards: List<CardView>, cardPosition: Int) {
         selectedMood = mood
         selectedMoodEmoji = emoji
@@ -94,6 +107,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun saveMoodToFirebase(note: String) {
+        val user = auth.currentUser ?: return openLogin()
         val moodData = hashMapOf(
             "emoji" to selectedMoodEmoji,
             "mood" to selectedMood,
@@ -101,7 +115,7 @@ class MainActivity : AppCompatActivity() {
             "timestamp" to FieldValue.serverTimestamp()
         )
 
-        db.collection("tbl_mood")
+        moodsOf(user)
             .add(moodData)
             .addOnSuccessListener { documentReference ->
                 Toast.makeText(this, "Mood logged successfully!", Toast.LENGTH_SHORT).show()
